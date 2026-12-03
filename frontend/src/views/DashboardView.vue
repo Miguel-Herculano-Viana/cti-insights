@@ -49,9 +49,9 @@
                     {{ dados.lote.arquivoNome }} · gerado em {{ dataHora(dados.geradoEm) }}
                 </p>
             </div>
-            <label v-if="lotes.length > 1" class="flex items-center gap-2 text-sm">
+            <label v-if="lotes.length > 1" class="flex items-center gap-2 text-sm w-full sm:w-auto">
                 Envio:
-                <select :value="loteAtual" @change="trocarLote" class="bg-slate-800 border border-white/20 rounded-lg px-2 py-1">
+                <select :value="loteAtual" @change="trocarLote" class="bg-slate-800 border border-white/20 rounded-lg px-2 py-1 min-w-0 flex-1 sm:flex-none max-w-full">
                     <option v-for="l in lotes" :key="l.id" :value="l.id">#{{ l.id }} — {{ l.arquivoNome }} ({{ dataHora(l.criadoEm) }})</option>
                 </select>
             </label>
@@ -67,22 +67,22 @@
         <template v-else-if="est">
             <!-- Indicadores -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white/10 border border-white/20 rounded-xl p-5">
-                    <p class="text-gray-300 text-sm">Clientes</p>
-                    <p class="font-bold text-3xl">{{ est.resumo.totalClientes }}</p>
+                <div class="bg-white/10 border border-white/20 rounded-xl p-4 sm:p-5">
+                    <p class="text-gray-300 text-xs sm:text-sm">Clientes</p>
+                    <p class="font-bold text-2xl sm:text-3xl whitespace-nowrap">{{ est.resumo.totalClientes }}</p>
                 </div>
-                <div class="bg-white/10 border border-white/20 rounded-xl p-5">
-                    <p class="text-gray-300 text-sm">Faturamento total</p>
-                    <p class="font-bold text-3xl">{{ compacto(est.resumo.faturamentoTotal) }}</p>
+                <div class="bg-white/10 border border-white/20 rounded-xl p-4 sm:p-5">
+                    <p class="text-gray-300 text-xs sm:text-sm">Faturamento total</p>
+                    <p class="font-bold text-2xl sm:text-3xl whitespace-nowrap">{{ compacto(est.resumo.faturamentoTotal) }}</p>
                 </div>
-                <div class="bg-white/10 border border-white/20 rounded-xl p-5">
-                    <p class="text-gray-300 text-sm">Média por cliente</p>
-                    <p class="font-bold text-3xl">{{ compacto(est.resumo.media) }}</p>
+                <div class="bg-white/10 border border-white/20 rounded-xl p-4 sm:p-5">
+                    <p class="text-gray-300 text-xs sm:text-sm">Média por cliente</p>
+                    <p class="font-bold text-2xl sm:text-3xl whitespace-nowrap">{{ compacto(est.resumo.media) }}</p>
                     <p class="text-gray-400 text-xs">mediana {{ compacto(est.resumo.mediana) }}</p>
                 </div>
-                <div class="bg-white/10 border border-white/20 rounded-xl p-5">
-                    <p class="text-gray-300 text-sm">Linhas aproveitadas</p>
-                    <p class="font-bold text-3xl">{{ est.qualidade.linhasValidas }}<span class="text-lg text-gray-400">/{{ est.qualidade.linhasRecebidas }}</span></p>
+                <div class="bg-white/10 border border-white/20 rounded-xl p-4 sm:p-5">
+                    <p class="text-gray-300 text-xs sm:text-sm">Linhas aproveitadas</p>
+                    <p class="font-bold text-2xl sm:text-3xl whitespace-nowrap">{{ est.qualidade.linhasValidas }}<span class="text-lg text-gray-400">/{{ est.qualidade.linhasRecebidas }}</span></p>
                     <p class="text-gray-400 text-xs">{{ est.qualidade.linhasInvalidas }} com erro</p>
                 </div>
             </div>

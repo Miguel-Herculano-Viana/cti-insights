@@ -2,10 +2,15 @@
     import { useRouter } from 'vue-router'
     import { useAuthStore } from '@/stores/auth'
 
+    // aberto: no celular, o menu desliza da esquerda quando true. No computador (md+) ele fica sempre visível.
+    defineProps({ aberto: { type: Boolean, default: false } })
+    const emit = defineEmits(['fechar'])
+
     const auth = useAuthStore()
     const router = useRouter()
 
     function sair() {
+        emit('fechar')
         auth.logout()
         router.push('/login')
     }
@@ -14,7 +19,11 @@
     const ativo = "bg-linear-to-br from-sky-800 via-slate-800 to-blue-800 hover:bg-sky-700!"
 </script>
 <template>
-    <aside class="flex flex-col w-60 shrink-0 min-h-screen bg-linear-to-br from-blue-800 via-slate-800 to-sky-800 p-4">
+    <!-- celular: fixed + translate (escondido fora da tela); md+: volta a ser uma coluna normal -->
+    <aside :class="['fixed inset-y-0 left-0 z-50 flex flex-col w-60 shrink-0 bg-linear-to-br from-blue-800 via-slate-800 to-sky-800 p-4 transition-transform duration-300',
+                    'md:sticky md:top-0 md:h-screen md:translate-x-0',
+                    aberto ? 'translate-x-0' : '-translate-x-full']">
+        <button @click="emit('fechar')" aria-label="Fechar menu" class="md:hidden self-end text-2xl leading-none px-2 cursor-pointer">✕</button>
         <div>
             <img src="/cti-logo.png" alt="CTI" class="h-20 block mx-auto mb-8">
             <nav class="flex flex-col gap-2">
