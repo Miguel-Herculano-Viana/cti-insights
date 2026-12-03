@@ -32,4 +32,11 @@ public class AdminUsuarioController {
                                        @AuthenticationPrincipal UsuarioLogado admin) {
         return service.mudarStatus(id, req.status(), admin.id());
     }
+
+    /** DELETE /api/admin/usuarios/5 -> 204 (sem corpo) */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void excluir(@PathVariable Long id, @AuthenticationPrincipal UsuarioLogado admin) {
+        service.excluir(id, admin.id());
+    }
 }

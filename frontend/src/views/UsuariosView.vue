@@ -38,6 +38,21 @@
         }
     }
 
+    async function excluir(u) {
+        // confirm(): caixa nativa do navegador; excluir não tem volta
+        if (!confirm(`Excluir a conta de ${u.nome} (${u.email})? Isso não pode ser desfeito.`)) return
+        salvando.value = u.id
+        erro.value = ''
+        try {
+            await api.delete(`/admin/usuarios/${u.id}`)
+            await carregar()
+        } catch (e) {
+            erro.value = mensagemDeErro(e)
+        } finally {
+            salvando.value = null
+        }
+    }
+
     const corStatus = {
         PENDENTE: 'bg-yellow-400/20 text-yellow-200',
         APROVADO: 'bg-cyan-400/20 text-cyan-200',
@@ -49,7 +64,7 @@
     <section class="flex flex-col gap-6 max-w-5xl mx-auto">
         <header>
             <h1 class="font-bold text-3xl">Usuários</h1>
-            <p class="text-gray-300">Aprove ou bloqueie quem pediu acesso.</p>
+            <p class="text-gray-300">Aprove, bloqueie ou exclua contas. Bloquear impede o login e pode ser desfeito; excluir apaga a conta de vez.</p>
         </header>
 
         <div class="flex gap-2">
@@ -80,7 +95,9 @@
                                 <button v-if="u.status !== 'APROVADO'" @click="mudarStatus(u, 'APROVADO')" :disabled="salvando === u.id"
                                     class="bg-sky-700 rounded-lg px-3 py-1 mr-2 hover:bg-sky-600 cursor-pointer disabled:opacity-50">Aprovar</button>
                                 <button v-if="u.status !== 'BLOQUEADO'" @click="mudarStatus(u, 'BLOQUEADO')" :disabled="salvando === u.id"
-                                    class="bg-red-600 rounded-lg px-3 py-1 hover:bg-red-500 cursor-pointer disabled:opacity-50">Bloquear</button>
+                                    class="bg-amber-600 rounded-lg px-3 py-1 mr-2 hover:bg-amber-500 cursor-pointer disabled:opacity-50">Bloquear</button>
+                                <button @click="excluir(u)" :disabled="salvando === u.id"
+                                    class="bg-red-700 rounded-lg px-3 py-1 hover:bg-red-600 cursor-pointer disabled:opacity-50">Excluir</button>
                             </template>
                             <span v-else class="text-gray-400 text-xs">você</span>
                         </td>
