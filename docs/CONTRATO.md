@@ -24,6 +24,9 @@ Se mudar algo aqui, mude no front (`utils/planilha.js`), no Java (`UploadService
 | `GET /auth/me` | logado | dados do usuário |
 | `GET /admin/usuarios?status=PENDENTE` | ADMIN | lista (sem `status` = todos) |
 | `PATCH /admin/usuarios/{id}/status` | ADMIN | `{"status": "APROVADO" \| "BLOQUEADO"}` |
+| `DELETE /admin/usuarios/{id}` | ADMIN | apaga a conta (não a própria); os envios dela ficam sem autor → 204 |
+| `DELETE /admin/lotes/{id}` | ADMIN | apaga um envio e tudo dele (clientes, contratos, estatísticas) → 204 |
+| `DELETE /admin/lotes?confirmar=true` | ADMIN | apaga todos os envios e dados (usuários ficam) → `{lotesApagados}` |
 | `POST /uploads/validadas` | logado | envia as linhas válidas → `{loteId, rejeitadas, resumo, qualidade}` |
 | `GET /dashboard?lote=ID` | logado | `{lote, geradoEm, estatisticas}` (sem `lote` = último) |
 | `GET /dashboard/lotes` | logado | histórico de envios |

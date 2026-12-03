@@ -3,6 +3,10 @@
     import { useUploadStore } from '@/stores/upload'
     import { api, mensagemDeErro } from '@/services/api'
     import { moeda, dataHora } from '@/utils/formato'
+    import { useAuthStore } from '@/stores/auth'
+
+    const auth = useAuthStore()
+    const excluindo = ref(null) // id do envio sendo apagado ('todos' = apagar tudo)
 
     const up = useUploadStore()
     const arrastando = ref(false)
@@ -28,6 +32,34 @@
         arrastando.value = false
         const arquivo = evento.dataTransfer.files?.[0]
         if (arquivo) up.carregar(arquivo)
+    }
+
+    async function excluirLote(l) {
+        if (!confirm(`Excluir o envio #${l.id} (${l.arquivoNome}) e todos os dados dele?`)) return
+        excluindo.value = l.id
+        erroLotes.value = ''
+        try {
+            await api.delete(`/admin/lotes/${l.id}`)
+            await carregarLotes()
+        } catch (e) {
+            erroLotes.value = mensagemDeErro(e)
+        } finally {
+            excluindo.value = null
+        }
+    }
+
+    async function excluirTudo() {
+        if (!confirm('Apagar TODOS os envios e dados do sistema? Os usuários continuam. Isso não pode ser desfeito.')) return
+        excluindo.value = 'todos'
+        erroLotes.value = ''
+        try {
+            await api.delete('/admin/lotes', { params: { confirmar: true } })
+            await carregarLotes()
+        } catch (e) {
+            erroLotes.value = mensagemDeErro(e)
+        } finally {
+            excluindo.value = null
+        }
     }
 
     async function confirmar() {
@@ -127,7 +159,13 @@
 
         <!-- Relatório: histórico de envios -->
         <div class="bg-white/10 border border-white/20 rounded-xl p-5 overflow-x-auto">
-            <h2 class="font-bold text-xl mb-3">Relatório de envios</h2>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h2 class="font-bold text-xl">Relatório de envios</h2>
+                <button v-if="auth.isAdmin && lotes.length" @click="excluirTudo" :disabled="excluindo !== null"
+                    class="bg-red-700 rounded-lg px-3 py-1 text-sm hover:bg-red-600 cursor-pointer disabled:opacity-50">
+                    {{ excluindo === 'todos' ? 'Apagando...' : 'Apagar todos os dados' }}
+                </button>
+            </div>
             <p v-if="erroLotes" class="text-red-300">{{ erroLotes }}</p>
             <p v-else-if="!lotes.length" class="text-gray-400">Nenhuma planilha enviada ainda.</p>
             <table v-else class="w-full text-sm text-left">
@@ -142,7 +180,13 @@
                         <td class="pr-3">{{ dataHora(l.criadoEm) }}</td>
                         <td class="pr-3 text-right text-cyan-200">{{ l.linhasValidas }}</td>
                         <td class="pr-3 text-right text-red-200">{{ l.linhasInvalidas }}</td>
-                        <td><RouterLink :to="{ path: '/dashboard', query: { lote: l.id } }" class="text-sky-300 hover:underline">ver</RouterLink></td>
+                        <td class="whitespace-nowrap">
+                            <RouterLink :to="{ path: '/dashboard', query: { lote: l.id } }" class="text-sky-300 hover:underline">ver</RouterLink>
+                            <button v-if="auth.isAdmin" @click="excluirLote(l)" :disabled="excluindo !== null"
+                                class="ml-3 text-red-300 hover:underline cursor-pointer disabled:opacity-50">
+                                {{ excluindo === l.id ? 'apagando...' : 'excluir' }}
+                            </button>
+                        </td>
                     </tr>
                 </tbody>
             </table>

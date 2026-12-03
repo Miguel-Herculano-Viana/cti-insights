@@ -54,6 +54,7 @@ Com a `dados.xlsx` da aula o resultado esperado é: 32 válidas, 6 com erro, 61 
 1. A pessoa se cadastra e a conta fica **PENDENTE**.
 2. O admin aprova em **Usuários**. Essa tela só aparece para o perfil ADMIN.
 3. Só usuários **APROVADO** fazem login. Bloquear alguém corta o acesso na hora, mesmo com token válido.
+4. O admin também pode **excluir** contas (os envios delas continuam, sem autor) e, no Upload, excluir um envio ou **apagar todos os dados**.
 
 ## Deploy (grátis)
 | Parte | Serviço | Configuração |
